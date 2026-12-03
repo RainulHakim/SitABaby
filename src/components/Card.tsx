@@ -2,7 +2,7 @@ import { Heart, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ageLabel, money, relativeTime, type Listing } from "../lib/data";
-import { useStore } from "../lib/context";
+import { useStore } from "../lib/store";
 const MotionLink = motion.create(Link);
 export function Card({
   listing,

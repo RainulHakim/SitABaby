@@ -15,7 +15,7 @@ import {
 import { motion } from "framer-motion";
 import { Dialog } from "../components/Dialog";
 import { Card, Empty } from "../components/Card";
-import { useStore } from "../lib/context";
+import { useStore } from "../lib/store";
 import {
   ageLabel,
   data,

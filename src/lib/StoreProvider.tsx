@@ -1,41 +1,30 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { data, readLocal, writeLocal, type Listing } from "./data";
-interface Store {
-  listings: Listing[];
-  loading: boolean;
-  error: string;
-  refresh: () => Promise<void>;
-  saved: string[];
-  toggleSave: (id: string) => void;
-  toast: (message: string) => void;
-}
-const Context = createContext<Store>(null!);
-export const useStore = () => useContext(Context);
+import { StoreContext } from "./store";
+
+const LOAD_ERROR = "We couldn’t load the sitting requests. Please try again.";
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<string[]>(() => readLocal("rb-saved", []));
   const [message, setMessage] = useState("");
+  const load = useCallback(
+    () =>
+      data
+        .list()
+        .then(setListings, () => setError(LOAD_ERROR))
+        .finally(() => setLoading(false)),
+    [],
+  );
   async function refresh() {
     setError("");
-    try {
-      setListings(await data.list());
-    } catch {
-      setError("We couldn’t load the sitting requests. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    await load();
   }
   useEffect(() => {
-    void refresh();
-  }, []);
+    void load();
+  }, [load]);
   useEffect(() => {
     if (message) {
       const timer = setTimeout(() => setMessage(""), 3500);
@@ -54,7 +43,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <Context.Provider
+    <StoreContext.Provider
       value={{
         listings,
         loading,
@@ -71,6 +60,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           {message}
         </div>
       )}
-    </Context.Provider>
+    </StoreContext.Provider>
   );
 }

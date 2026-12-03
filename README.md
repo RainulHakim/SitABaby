@@ -65,7 +65,7 @@ Column-level grants stop anonymous clients from ever **reading** `owner_token`, 
 
 **Frontend:** React 19, React Router 7 (route-level code splitting), Tailwind CSS v4, Framer Motion, Lucide<br/>
 **Backend:** Supabase (Postgres, row-level security, Storage) via `@supabase/supabase-js`<br/>
-**Quality:** TypeScript (strict), Vitest, Playwright (desktop + 360px mobile flows), Prettier, GitHub Actions<br/>
+**Quality:** TypeScript (strict), ESLint, Prettier, Vitest, Playwright (desktop + 360px mobile flows), GitHub Actions<br/>
 **Hosting:** Vercel or Netlify, with SPA fallbacks configured for both
 
 ## Getting started
@@ -100,18 +100,24 @@ With no environment variables, the app runs in **demo mode**: everything you pos
 | `npm run preview`  | Serve the production build locally                                   |
 | `npm test`         | Unit tests: persistence, ownership, filtering and privacy validation |
 | `npm run test:e2e` | Playwright flows on desktop and 360px mobile (uses installed Chrome) |
+| `npm run lint`     | ESLint (TypeScript + React Hooks rules)                              |
 | `npm run format`   | Prettier                                                             |
 
 ## Project structure
 
 ```
 src/
-  components/     Card, Dialog
+  main.tsx              entry point: router, motion config, store provider
+  App.tsx               app shell: theme, routes, lazy-loaded pages
+  components/
+    layout/             SiteHeader, SiteFooter, BottomNav
+    Card.tsx, Dialog.tsx
   lib/
-    data.ts       DataAdapter interface + localStorage and Supabase adapters
-    image.ts      in-browser crop, WebP compression and blur
-    context.tsx   app state (saved, owned listings, theme)
-  pages/          Browse, Post, Detail, Collection, Info (route-split)
+    data.ts             DataAdapter interface + localStorage and Supabase adapters
+    image.ts            in-browser crop, WebP compression and blur
+    store.ts            store context + useStore hook
+    StoreProvider.tsx   listings, saved items, toasts
+  pages/                Browse, Post, Detail, Collection, Info (route-split)
 supabase/
   schema.sql      tables, indexes, storage bucket, RLS + column grants
 tests/            Playwright flows and fixtures

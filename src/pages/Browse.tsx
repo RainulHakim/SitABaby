@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Search,
@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, Empty } from "../components/Card";
-import { useStore } from "../lib/context";
+import { useStore } from "../lib/store";
 import { allTags, days, windows, type Listing } from "../lib/data";
 function Discover({ listings }: { listings: Listing[] }) {
   const [index, setIndex] = useState(0);
@@ -30,7 +30,9 @@ function Discover({ listings }: { listings: Listing[] }) {
     setIndex((v) => v + 1);
   };
   const action = useRef(advance);
-  action.current = advance;
+  useLayoutEffect(() => {
+    action.current = advance;
+  });
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (

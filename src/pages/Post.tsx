@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Card, Empty } from "../components/Card";
-import { useStore } from "../lib/context";
+import { useStore } from "../lib/store";
 import {
   ageLabel,
   allTags,
@@ -54,12 +54,13 @@ export default function Post() {
   const [dragOver, setDragOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    if (existing) {
-      const { id: _id, created_at: _created, ...values } = existing;
-      setForm(values);
-    }
-  }, [existing]);
+  // When editing, copy the listing into the form whenever it (re)loads.
+  const [loadedFrom, setLoadedFrom] = useState<typeof existing>();
+  if (existing && existing !== loadedFrom) {
+    setLoadedFrom(existing);
+    const { id: _id, created_at: _created, ...values } = existing;
+    setForm(values);
+  }
   useEffect(() => {
     if (error) errorRef.current?.focus();
   }, [error]);

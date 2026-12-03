@@ -3,7 +3,7 @@ import { Pencil, Trash2, Plus } from "lucide-react";
 import { useState } from "react";
 import { Dialog } from "../components/Dialog";
 import { Card, Empty } from "../components/Card";
-import { useStore } from "../lib/context";
+import { useStore } from "../lib/store";
 import { data, isOwner } from "../lib/data";
 export default function Collection({ mode }: { mode: "saved" | "mine" }) {
   const { listings, saved, refresh, toast, loading, error } = useStore();

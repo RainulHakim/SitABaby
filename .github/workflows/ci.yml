@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Format, typecheck, test, build
+    name: Format, lint, test, build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +23,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx prettier --check .
+      - run: npm run format:check
+      - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  e2e:
+    name: End-to-end (desktop + mobile)
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright test --trace off
