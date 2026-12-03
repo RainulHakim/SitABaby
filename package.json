@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "lint": "eslint .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "og:render": "RENDER_OG=1 playwright test tests/social-asset.spec.ts --project=desktop"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.89.0",

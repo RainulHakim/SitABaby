@@ -93,15 +93,16 @@ With no environment variables, the app runs in **demo mode**: everything you pos
 
 ## Scripts
 
-| Command            | Purpose                                                              |
-| ------------------ | -------------------------------------------------------------------- |
-| `npm run dev`      | Vite development server                                              |
-| `npm run build`    | Strict TypeScript check and production bundle                        |
-| `npm run preview`  | Serve the production build locally                                   |
-| `npm test`         | Unit tests: persistence, ownership, filtering and privacy validation |
-| `npm run test:e2e` | Playwright flows on desktop and 360px mobile (uses installed Chrome) |
-| `npm run lint`     | ESLint (TypeScript + React Hooks rules)                              |
-| `npm run format`   | Prettier                                                             |
+| Command             | Purpose                                                              |
+| ------------------- | -------------------------------------------------------------------- |
+| `npm run dev`       | Vite development server                                              |
+| `npm run build`     | Strict TypeScript check and production bundle                        |
+| `npm run preview`   | Serve the production build locally                                   |
+| `npm test`          | Unit tests: persistence, ownership, filtering and privacy validation |
+| `npm run test:e2e`  | Playwright flows on desktop and 360px mobile (uses installed Chrome) |
+| `npm run lint`      | ESLint (TypeScript + React Hooks rules)                              |
+| `npm run format`    | Prettier                                                             |
+| `npm run og:render` | Regenerate the social card PNG from its SVG source                   |
 
 ## Project structure
 
