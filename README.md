@@ -1,43 +1,123 @@
+<div align="center">
+
 # Rent a Baby
 
-A complete React + TypeScript babysitting request app. Warm paper, coral, Fraunces typography, and a tuned dark theme. Grid and spring-based swipe discovery, city search, filters, saved requests, shareable details, a photo crop and compression wizard, and browser-owned edit/delete controls.
+**A babysitting request board where families post sitting requests and sitters browse, swipe and save the ones that fit.**
 
-## Five-step setup
+[![CI](https://github.com/RainulHakim/SitABaby/actions/workflows/ci.yml/badge.svg)](https://github.com/RainulHakim/SitABaby/actions/workflows/ci.yml)
+[![Live](https://img.shields.io/badge/live-rentababy.vercel.app-e8644a)](https://rentababy.vercel.app)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E?logo=supabase&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-1. **Install Node.js 22.12+** (or 20.19+) and run `npm install` in this directory.
-2. **Run `npm run dev`.** Open the printed URL. With no environment variables, eight realistic requests appear automatically. Photos, edits, saved requests, ownership keys, and reports persist in this browser’s localStorage.
-3. **Optional: create a free Supabase project.** Open its SQL editor and run [supabase/schema.sql](supabase/schema.sql). It creates the listings table, indexes, report table, public photo bucket, and anonymous access policies.
-4. **Connect shared storage.** Copy `.env.example` to `.env`; set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to your project's URL and public anonymous key (never the service-role key). Restart Vite. Shared mode starts with an empty database; post a request to populate it. Demo requests stay on the original device and are not uploaded automatically.
-5. **Check and deploy.** Run `npm test` and `npm run build`. Deploy `dist` to your preferred static host. `npm run preview` serves the production build locally.
+[**Live demo**](https://rentababy.vercel.app)
 
-## One-click deployment
+<img src="docs/screenshot-desktop.png" alt="Rent a Baby desktop browse view" width="640">
+&nbsp;
+<img src="docs/screenshot-mobile.png" alt="Rent a Baby mobile browse view" width="190">
 
-Push this directory to a GitHub repository. Replace `YOUR_GITHUB_REPOSITORY_URL` below with that repository's HTTPS URL, then open the link. The hosts detect Vite and build `dist` automatically.
+</div>
 
-- [Deploy with Vercel](https://vercel.com/new/clone?repository-url=YOUR_GITHUB_REPOSITORY_URL)
-- [Deploy with Netlify](https://app.netlify.com/start/deploy?repository=YOUR_GITHUB_REPOSITORY_URL)
+## Features
 
-For shared mode, set both `VITE_` variables in the hosting dashboard **before building**. Without them, the deployed app runs in device-only demo mode. SPA route fallbacks are included for both hosts. Set the `og:image` URL in `index.html` to your final absolute domain URL for social crawlers. A PNG social card and its editable SVG source are bundled.
+- **Two ways to browse.** A filterable grid, or a swipe deck with spring physics. Drag on touch, use buttons, or press ← / → on a keyboard. Right saves, left skips.
+- **Search and filters** by city, maximum age, hourly rate, availability and personality tags.
+- **Post a request in a guided flow.** Includes an in-browser photo crop (960 × 1200) and WebP compression, with an optional full-photo blur.
+- **No accounts.** Each post gets a random ownership token stored in the browser, and the database only allows edits and deletes from that token.
+- **Saved requests, shareable detail pages, reporting**, and a tuned light/dark theme that respects reduced-motion settings.
 
-## How the app works
+## How it works
 
-- `src/lib/data.ts` defines a single `DataAdapter` interface with localStorage and Supabase implementations. Ages are stored in months. Availability stores selected days and time windows; each selected window applies to all selected days. Saved IDs and owner tokens always stay local.
-- `src/pages/` contains route-split posting, detail, collection, and information pages; the initial browse route loads immediately. Discover supports touch dragging, buttons, and left/right keyboard arrows. Right saves; left skips.
-- Photos are cropped in-browser to 960 × 1200, compressed to WebP, and uploaded to `listing-photos` in shared mode. No image-processing service is involved. Hide face deliberately blurs the entire photo; it does not detect faces. Playroom or toy photos are encouraged.
-- Random UUID ownership tokens are sent in the `x-owner-token` header for writes. SQL column permissions prevent anonymous clients from reading or changing ownership tokens. RLS restricts update and delete to the matching token. Losing browser data loses edit access; there is no account recovery. Do not expose tokens in logs or URLs.
-- Contact reveal is a UI privacy measure, **not access control**: anonymous database readers can retrieve contact fields. Listings are public and unverified. Do not post sensitive information. No payments or bookings are processed.
-- Reports are private rows visible to project administrators in Supabase; demo reports are device-local. There is no moderation queue UI or automatic review service. Administrators should review the table routinely. Public anonymous uploads can attract abuse; configure project quotas and monitor bucket use before a broad launch. Uploaded photos remain in storage when listings are removed, so administrators can clean unused objects separately.
-- If Supabase variables exist but the service fails, the app shows an error and retry action; it does not silently switch to a separate device-only dataset. Demo storage failures show actionable messages. Local mode is best for a small number of listings because browser storage is limited.
+### One data interface, two backends
 
-## Commands
+`src/lib/data.ts` defines a single `DataAdapter` interface with two implementations:
 
-| Command            | Purpose                                                                       |
-| ------------------ | ----------------------------------------------------------------------------- |
-| `npm run dev`      | Vite development server                                                       |
-| `npm run build`    | Strict TypeScript check and production bundle                                 |
-| `npm run preview`  | Preview the production bundle                                                 |
-| `npm run test:e2e` | Desktop and 360px mobile browser flows (uses installed Google Chrome)         |
-| `npm run format`   | Format the source files                                                       |
-| `npm test`         | Data persistence, ownership, filtering helpers, and privacy validation checks |
+| Mode            | When                                     | Storage                                         |
+| --------------- | ---------------------------------------- | ----------------------------------------------- |
+| **Demo mode**   | No `VITE_SUPABASE_*` variables are set   | `localStorage` in this browser only             |
+| **Shared mode** | Supabase URL and anon key are configured | Postgres table + public `listing-photos` bucket |
 
-The app uses React, React Router, Tailwind CSS v4, Framer Motion, Lucide, and `@supabase/supabase-js`; no component kit. Unsplash images and Google Fonts require an internet connection. Replace remote photos with your own assets if you need completely offline visuals. Respect reduced-motion preferences, use the theme toggle for light/dark mode, and see the in-app Safety tips before arranging a sit.
+The UI never knows which one it's using. If Supabase is configured but unreachable, the app shows an error with a retry. It never silently falls back to a separate local dataset.
+
+### Ownership without accounts
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant S as Supabase (RLS)
+  B->>B: crypto.randomUUID() → owner token (kept in localStorage)
+  B->>S: INSERT listing, header x-owner-token
+  B->>S: UPDATE/DELETE listing, header x-owner-token
+  S-->>S: RLS policy: token header must match row
+  S-->>B: allowed only for the original browser
+```
+
+Column-level grants stop anonymous clients from ever **reading** `owner_token`, and row-level security limits update and delete to the matching token.
+
+### Honest about limits
+
+- Revealing contact details is a UX privacy step, **not access control**. Listings are public and unverified.
+- Losing browser data means losing edit access. There is no account recovery.
+- Reports are private rows for project admins to review in Supabase. There is no moderation UI yet.
+
+## Tech stack
+
+**Frontend:** React 19, React Router 7 (route-level code splitting), Tailwind CSS v4, Framer Motion, Lucide<br/>
+**Backend:** Supabase (Postgres, row-level security, Storage) via `@supabase/supabase-js`<br/>
+**Quality:** TypeScript (strict), Vitest, Playwright (desktop + 360px mobile flows), Prettier, GitHub Actions<br/>
+**Hosting:** Vercel or Netlify, with SPA fallbacks configured for both
+
+## Getting started
+
+Requires **Node 20.19+ or 22.12+**.
+
+```bash
+npm install
+npm run dev
+```
+
+With no environment variables, the app runs in **demo mode**: everything you post is stored in your browser.
+
+### Connect Supabase (optional)
+
+1. Create a Supabase project and run [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor. It creates the listings and reports tables, indexes, the photo bucket and the access policies.
+2. Copy `.env.example` to `.env` and set:
+
+   ```bash
+   VITE_SUPABASE_URL=https://<project>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<public anon key>   # never the service-role key
+   ```
+
+3. Restart the dev server. On a host like Vercel, set both variables **before building**.
+
+## Scripts
+
+| Command            | Purpose                                                              |
+| ------------------ | -------------------------------------------------------------------- |
+| `npm run dev`      | Vite development server                                              |
+| `npm run build`    | Strict TypeScript check and production bundle                        |
+| `npm run preview`  | Serve the production build locally                                   |
+| `npm test`         | Unit tests: persistence, ownership, filtering and privacy validation |
+| `npm run test:e2e` | Playwright flows on desktop and 360px mobile (uses installed Chrome) |
+| `npm run format`   | Prettier                                                             |
+
+## Project structure
+
+```
+src/
+  components/     Card, Dialog
+  lib/
+    data.ts       DataAdapter interface + localStorage and Supabase adapters
+    image.ts      in-browser crop, WebP compression and blur
+    context.tsx   app state (saved, owned listings, theme)
+  pages/          Browse, Post, Detail, Collection, Info (route-split)
+supabase/
+  schema.sql      tables, indexes, storage bucket, RLS + column grants
+tests/            Playwright flows and fixtures
+public/           favicon, social card, photo fallback
+```
+
+## License
+
+[MIT](LICENSE) © Rainul Hakim
